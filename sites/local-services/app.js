@@ -1,6 +1,7 @@
 import { App } from './script.js';
 import { boot } from './runtime/index.js';
 import { bootNeighborhoodSite } from '/packages/agentic-runtime-core/src/index.js';
+import { html } from '/packages/consent-policy-ui/src/html.js';
 
 const serviceGrid = document.getElementById('service-grid');
 const draftPanel = document.getElementById('draft-panel');
@@ -15,7 +16,7 @@ function renderAll(state = App.page.getState()) {
 
   dispatchesContainer.innerHTML = state.activeDispatches
     .map(
-      (d) => `
+      (d) => html`
       <div class="dispatch-banner">
         <strong>✓ Ticket ${d.ticketNumber} Scheduled (${d.createdAt})</strong><br>
         <strong>${d.serviceName}</strong> (${d.estimatedHours}h • ${d.preferredWindow}) for <strong>${d.customerName}</strong> at ${d.serviceAddress} •
@@ -27,14 +28,14 @@ function renderAll(state = App.page.getState()) {
 
   serviceGrid.innerHTML = state.services
     .map(
-      (s) => `
+      (s) => html`
       <article class="svc-card">
         <div>
           <div class="svc-cat">${s.category}</div>
           <h3>${s.name}</h3>
           <div class="svc-rate">$${s.calloutFee} callout + $${s.hourlyRate}/hr (min ${s.minHours}h)</div>
           <p class="svc-desc">${s.summary}</p>
-          <div>${s.windows.map((w) => `<span class="win-chip">${w}</span>`).join('')}</div>
+          <div>${s.windows.map((w) => html`<span class="win-chip">${w}</span>`)}</div>
         </div>
         <button type="button" class="btn-select" data-svc-id="${s.id}">Configure Estimate</button>
       </article>
@@ -43,7 +44,7 @@ function renderAll(state = App.page.getState()) {
     .join('');
 
   if (!state.draft || !state.estimate) {
-    draftPanel.innerHTML = `<p style="color:var(--muted);font-size:13px;margin:0;">No active service estimate yet. Select a service card above or ask the CivicFix assistant to build a quote.</p>`;
+    draftPanel.innerHTML = html`<p style="color:var(--muted);font-size:13px;margin:0;">No active service estimate yet. Select a service card above or ask the CivicFix assistant to build a quote.</p>`;
     dispatchForm.style.display = 'none';
     return;
   }
@@ -52,7 +53,7 @@ function renderAll(state = App.page.getState()) {
   const e = state.estimate;
   const svc = state.services.find((s) => s.id === d.serviceId);
 
-  draftPanel.innerHTML = `
+  draftPanel.innerHTML = html`
     <div class="estimate-box">
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <strong>${d.serviceName}</strong>
@@ -64,7 +65,7 @@ function renderAll(state = App.page.getState()) {
         </label>
         <label style="font-size:12px;">Window
           <select id="draft-window">
-            ${svc.windows.map((w) => `<option value="${w}" ${w === d.preferredWindow ? 'selected' : ''}>${w}</option>`).join('')}
+            ${svc.windows.map((w) => html`<option value="${w}" ${w === d.preferredWindow ? 'selected' : ''}>${w}</option>`)}
           </select>
         </label>
         <label style="font-size:12px;">Priority
@@ -74,7 +75,7 @@ function renderAll(state = App.page.getState()) {
           </select>
         </label>
       </div>
-      ${d.issueNotes ? `<div style="margin-top:8px;font-size:12px;color:var(--muted);">Task note: "${d.issueNotes}"</div>` : ''}
+      ${d.issueNotes ? html`<div style="margin-top:8px;font-size:12px;color:var(--muted);">Task note: "${d.issueNotes}"</div>` : ''}
       <div style="margin-top:10px;padding-top:8px;border-top:1px dashed var(--border);display:flex;justify-content:space-between;font-weight:800;font-size:15px;">
         <span>Upfront Estimate ($${e.calloutFee} callout + $${e.labor} labor${e.urgentFee ? ' + $35 urgent' : ''})</span>
         <span>$${e.estimatedTotal.toFixed(2)}</span>

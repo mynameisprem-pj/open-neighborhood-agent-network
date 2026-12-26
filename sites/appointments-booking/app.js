@@ -1,6 +1,7 @@
 import { App } from './script.js';
 import { boot } from './runtime/index.js';
 import { bootNeighborhoodSite } from '/packages/agentic-runtime-core/src/index.js';
+import { html } from '/packages/consent-policy-ui/src/html.js';
 
 const filterPills = document.getElementById('filter-pills');
 const providerList = document.getElementById('provider-list');
@@ -18,12 +19,12 @@ function renderAll(state = App.page.getState()) {
 
   bookingsContainer.innerHTML = state.bookings
     .map(
-      (b) => `
+      (b) => html`
       <div class="booking-banner">
         <div>
           <strong>✓ Booking ${b.confirmationCode} Confirmed (${b.bookedAt})</strong><br>
           <strong>${b.providerName}</strong> • ${b.slotLabel} (${b.durationMinutes}m • $${b.fee}) for <strong>${b.attendeeName}</strong>
-          ${b.visitReason ? `<br><span>Note: "${b.visitReason}"</span>` : ''}
+          ${b.visitReason ? html`<br><span>Note: "${b.visitReason}"</span>` : ''}
         </div>
         <button type="button" class="btn-cancel-booking" data-cancel-code="${b.confirmationCode}">Cancel Slot</button>
       </div>
@@ -38,7 +39,7 @@ function renderAll(state = App.page.getState()) {
 
   providerList.innerHTML = filtered
     .map(
-      (p) => `
+      (p) => html`
       <article class="provider-card">
         <div class="prov-cat">${p.category} • ${p.durationMinutes} mins • $${p.fee}</div>
         <h3>${p.name}</h3>
@@ -47,11 +48,10 @@ function renderAll(state = App.page.getState()) {
           ${p.slots
             .map((s) => {
               const isHeld = state.selectedSlot?.slotId === s.slotId;
-              return `<button type="button" class="slot-btn ${isHeld ? 'selected' : ''}" data-slot-id="${s.slotId}" ${
+              return html`<button type="button" class="slot-btn ${isHeld ? 'selected' : ''}" data-slot-id="${s.slotId}" ${
                 !s.available ? 'disabled' : ''
               }>${s.label}${!s.available ? ' (Booked)' : isHeld ? ' ✓ Held' : ''}</button>`;
-            })
-            .join('')}
+            })}
         </div>
       </article>
     `
@@ -59,13 +59,13 @@ function renderAll(state = App.page.getState()) {
     .join('');
 
   if (!state.selectedSlot) {
-    heldPanel.innerHTML = `<p style="color:var(--muted);font-size:13px;margin:0;">Click any open time slot above (or ask the assistant) to hold it for confirmation.</p>`;
+    heldPanel.innerHTML = html`<p style="color:var(--muted);font-size:13px;margin:0;">Click any open time slot above (or ask the assistant) to hold it for confirmation.</p>`;
     bookingForm.style.display = 'none';
     return;
   }
 
   const sel = state.selectedSlot;
-  heldPanel.innerHTML = `
+  heldPanel.innerHTML = html`
     <div class="held-box">
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <strong>Held Slot: ${sel.slotLabel}</strong>

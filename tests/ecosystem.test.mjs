@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
 import { spawn, execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -9,6 +10,7 @@ import {
   filterPrivateContext
 } from '../packages/network-linker/src/index.js';
 import { probeAgenticSite } from '../packages/discovery-index/src/index.js';
+import { html, safeUrl } from '../packages/consent-policy-ui/src/html.js';
 import { App as FoodApp } from '../sites/food-restaurant/script.js';
 import { App as ServicesApp } from '../sites/local-services/script.js';
 import { App as BookingApp } from '../sites/appointments-booking/script.js';
@@ -75,6 +77,46 @@ test('State Grounding: all 3 vertical sites enforce expectedVersion optimistic c
     expectedVersion: held.state.version - 1
   });
   assert.equal(staleBook.ok, false);
+});
+
+test('Security: html`` escapes page text and safeUrl refuses script links', () => {
+  const attack = `<img src=x onerror="alert('x')">`;
+  const row = (v) => html`<li title="${v}">${v}</li>`;
+  const escaped = '&lt;img src=x onerror=&quot;alert(&#39;x&#39;)&quot;&gt;';
+
+  assert.equal(String(row(attack)), `<li title="${escaped}">${escaped}</li>`);
+  assert.equal(String(html`<ul>${[attack].map(row)}</ul>`), `<ul>${row(attack)}</ul>`);
+  assert.equal(safeUrl('javascript:alert(1)'), '#');
+  assert.equal(safeUrl('https://partner.example/?prompt=a'), 'https://partner.example/?prompt=a');
+});
+
+test('Security: site pages build all markup with the escaping html`` template', async () => {
+  for (const site of ['hub', 'food-restaurant', 'local-services', 'appointments-booking']) {
+    const source = await fs.readFile(path.join(ROOT_DIR, 'sites', site, 'app.js'), 'utf8');
+    const unescaped = source.match(/(?<!html)`\s*<[^\n]*/g) || [];
+    assert.deepEqual(unescaped, [], `${site}/app.js has markup outside html\`\``);
+  }
+});
+
+test('Food safety: no nut-free dish names a nut in its description', () => {
+  const nuts = /almond|cashew|walnut|pecan|pistachio|hazelnut|macadamia|peanut|praline|marzipan/i;
+  for (const item of FoodApp.page.getState().menu) {
+    if (item.dietary.includes('nut-free')) {
+      assert.doesNotMatch(`${item.name} ${item.description}`, nuts, item.id);
+    }
+  }
+});
+
+test('Spec: every published network has a front agent that can call an internal agent', async () => {
+  for (const site of ['hub', 'food-restaurant', 'local-services', 'appointments-booking']) {
+    const dir = path.join(ROOT_DIR, 'sites', site);
+    const manifest = JSON.parse(await fs.readFile(path.join(dir, 'agent-manifest.json'), 'utf8'));
+    const { front_man: frontMan, hocon } = manifest.networks[0];
+    const { tools } = JSON.parse(await fs.readFile(path.join(dir, hocon), 'utf8'));
+    const internal = tools.filter((t) => t.instructions && t.name !== frontMan).map((t) => t.name);
+    const front = tools.find((t) => t.name === frontMan);
+    assert.ok(internal.some((name) => front.tools.includes(name)), `${site} has no internal agent`);
+  }
 });
 
 test('Cross-Origin Integration: configured origins pass probeAgenticSite & official check_partner.mjs', async (t) => {

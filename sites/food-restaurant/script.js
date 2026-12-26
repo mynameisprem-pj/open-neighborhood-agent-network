@@ -21,8 +21,8 @@ const MENU_ITEMS = [
     category: 'Wood-Fired Pizza',
     price: 18.0,
     prepMinutes: 20,
-    dietary: ['vegan', 'nut-free'],
-    description: 'Oyster & cremini mushrooms, caramelized onion confit, cashew herb crema, fresh thyme.'
+    dietary: ['vegan'],
+    description: 'Oyster & cremini mushrooms, caramelized onion confit, cashew herb crema, fresh thyme (contains cashews).'
   },
   {
     id: 'harvest-quinoa-bowl',

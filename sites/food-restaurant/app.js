@@ -1,6 +1,7 @@
 import { App } from './script.js';
 import { boot } from './runtime/index.js';
 import { bootNeighborhoodSite } from '/packages/agentic-runtime-core/src/index.js';
+import { html } from '/packages/consent-policy-ui/src/html.js';
 
 const menuGrid = document.getElementById('menu-grid');
 const filterPills = document.getElementById('filter-pills');
@@ -25,7 +26,7 @@ function renderMenu(state) {
 
   menuGrid.innerHTML = filtered
     .map(
-      (item) => `
+      (item) => html`
       <article class="menu-item">
         <div>
           <div class="menu-category">${item.category} • ~${item.prepMinutes}m</div>
@@ -35,7 +36,7 @@ function renderMenu(state) {
           </div>
           <p class="menu-desc">${item.description}</p>
           <div class="tag-row">
-            ${item.dietary.map((t) => `<span class="diet-tag">${t}</span>`).join('')}
+            ${item.dietary.map((t) => html`<span class="diet-tag">${t}</span>`)}
           </div>
         </div>
         <button type="button" class="btn-add" data-add-id="${item.id}">+ Add to Cart</button>
@@ -53,7 +54,7 @@ function renderCartAndReceipt(state) {
 
   if (state.lastOrder) {
     const o = state.lastOrder;
-    receiptContainer.innerHTML = `
+    receiptContainer.innerHTML = html`
       <div class="receipt-banner">
         <strong>✓ Order ${o.orderNumber} Confirmed (${o.placedAt})</strong><br>
         For <strong>${o.customerName}</strong> • ${o.fulfillment.toUpperCase()} (${o.deliveryAddress}) •
@@ -65,14 +66,14 @@ function renderCartAndReceipt(state) {
   }
 
   if (state.cart.length === 0) {
-    cartItemsEl.innerHTML = `<p style="color:var(--muted);font-size:13px;margin:6px 0;">Your kitchen cart is empty. Click an item or ask the assistant!</p>`;
+    cartItemsEl.innerHTML = html`<p style="color:var(--muted);font-size:13px;margin:6px 0;">Your kitchen cart is empty. Click an item or ask the assistant!</p>`;
     cartTotalsEl.innerHTML = '';
     return;
   }
 
   cartItemsEl.innerHTML = state.cart
     .map(
-      (c) => `
+      (c) => html`
       <div class="cart-row">
         <div>
           <strong>${c.name}</strong>
@@ -91,7 +92,7 @@ function renderCartAndReceipt(state) {
     .join('');
 
   const t = state.totals;
-  cartTotalsEl.innerHTML = `
+  cartTotalsEl.innerHTML = html`
     <div style="display:flex;justify-content:space-between;"><span>Subtotal</span><span>$${t.subtotal.toFixed(2)}</span></div>
     <div style="display:flex;justify-content:space-between;"><span>Delivery Fee</span><span>$${t.deliveryFee.toFixed(2)}</span></div>
     <div style="display:flex;justify-content:space-between;"><span>Tax (8%)</span><span>$${t.tax.toFixed(2)}</span></div>

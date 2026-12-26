@@ -1,6 +1,7 @@
 import { App } from './script.js';
 import { boot } from './runtime/index.js';
 import { bootNeighborhoodSite, sendPromptToAssistant } from '../../packages/agentic-runtime-core/src/index.js';
+import { html, safeUrl } from '../../packages/consent-policy-ui/src/html.js';
 
 const peerGrid = document.getElementById('peer-grid');
 const planContainer = document.getElementById('plan-container');
@@ -28,7 +29,7 @@ function renderSnapshot(snap = App.page.getSnapshot()) {
     .map((p) => {
       const online = p.status === 'online';
       const prompt = SAMPLE_PROMPTS_BY_CAT[p.category] || `Ask ${p.title} what it offers.`;
-      return `
+      return html`
         <article class="peer-card">
           <div>
             <div class="peer-top">
@@ -42,10 +43,10 @@ function renderSnapshot(snap = App.page.getSnapshot()) {
             <div class="peer-meta">${p.networkUrl}</div>
           </div>
           <div class="peer-actions">
-            <button type="button" class="btn btn-ask" data-ask-prompt="${prompt.replace(/"/g, '&quot;')}">
+            <button type="button" class="btn btn-ask" data-ask-prompt="${prompt}">
               Ask via Hub
             </button>
-            <a class="btn btn-visit" href="${p.siteUrl}" target="_blank" rel="noopener">
+            <a class="btn btn-visit" href="${safeUrl(p.siteUrl)}" target="_blank" rel="noopener">
               Open Site ↗
             </a>
           </div>
@@ -56,11 +57,11 @@ function renderSnapshot(snap = App.page.getSnapshot()) {
 
   // 2. Render Saved Action Plan Handoffs
   if (snap.planItems.length === 0) {
-    planContainer.innerHTML = `<p style="color:var(--muted);font-size:13px;margin:0;">Your multi-site action plan is empty. Ask the Hub assistant to consult local partners and pin options here!</p>`;
+    planContainer.innerHTML = html`<p style="color:var(--muted);font-size:13px;margin:0;">Your multi-site action plan is empty. Ask the Hub assistant to consult local partners and pin options here!</p>`;
   } else {
     planContainer.innerHTML = snap.planItems
       .map(
-        (item) => `
+        (item) => html`
         <div class="plan-item">
           <div style="max-width:68%;">
             <div class="cat-tag">${item.category} • Saved ${item.createdAt}</div>
@@ -68,7 +69,7 @@ function renderSnapshot(snap = App.page.getSnapshot()) {
             <div style="font-size:13px;color:var(--muted);margin-top:2px;">${item.summary}</div>
           </div>
           <div style="display:flex;align-items:center;gap:8px;">
-            <a class="plan-cta" href="${item.handoffUrl}" target="_blank" rel="noopener">
+            <a class="plan-cta" href="${safeUrl(item.handoffUrl)}" target="_blank" rel="noopener">
               Continue on Site →
             </a>
             <button type="button" data-remove-plan="${item.id}" style="border:1px solid var(--border);background:#fff;border-radius:8px;padding:7px 10px;cursor:pointer;font-size:12px;">✕</button>
@@ -84,11 +85,11 @@ function renderSnapshot(snap = App.page.getSnapshot()) {
   const allowSet = new Set(snap.allowedPeerContextKeys || []);
   sharedBox.innerHTML = Object.entries(raw)
     .filter(([k]) => allowSet.has(k))
-    .map(([k, v]) => `<div>✓ <strong>${k}:</strong> ${v}</div>`)
+    .map(([k, v]) => html`<div>✓ <strong>${k}:</strong> ${v}</div>`)
     .join('');
   blockedBox.innerHTML = Object.entries(raw)
     .filter(([k]) => !allowSet.has(k))
-    .map(([k, v]) => `<div>✕ <strong>${k}:</strong> ${v}</div>`)
+    .map(([k, v]) => html`<div>✕ <strong>${k}:</strong> ${v}</div>`)
     .join('');
 }
 
@@ -143,7 +144,7 @@ runtimeCtx = await bootNeighborhoodSite({
     auditListEl.innerHTML = events
       .slice(0, 6)
       .map(
-        (ev) => `
+        (ev) => html`
         <li class="audit-item">
           <span><strong>${ev.type.replace(/_/g, ' ')}</strong> ${ev.peerTitle ? `• ${ev.peerTitle}` : ''}</span>
           <span style="color:var(--muted);">${ev.outcome}</span>
@@ -157,5 +158,5 @@ runtimeCtx = await bootNeighborhoodSite({
 resetConsentBtn.addEventListener('click', () => {
   runtimeCtx.dialogs.clearSessionConsents();
   runtimeCtx.engine.consent?.clear?.();
-  auditListEl.innerHTML = `<li class="audit-item"><span>Session peer consents reset — next partner call will prompt again.</span></li>`;
+  auditListEl.innerHTML = html`<li class="audit-item"><span>Session peer consents reset — next partner call will prompt again.</span></li>`;
 });
