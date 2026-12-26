@@ -21,3 +21,7 @@ const consent = await dialogs.requestPeerConsent({
 ```
 
 Include `src/assistant-host.css` in your site to mount the official `neuro-san-web` UI cleanly in `<div data-ns-slot="...">` containers without horizontal clipping.
+
+## Escaping page text
+
+`@open-neighborhood/consent-policy-ui/html` exports `html`, a template tag that escapes every value put into it, and `safeUrl`, which allows only http(s) links. Use them for anything that goes into `innerHTML`: visitor, model and partner text could otherwise run as a script and read the visitor's API key.

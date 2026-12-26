@@ -4,6 +4,8 @@
  * for the Open Agentic Web.
  */
 
+import { escapeHtml } from './html.js';
+
 const STYLES = `
   :host {
     all: initial;
@@ -161,14 +163,6 @@ const STYLES = `
   }
   .btn-primary:hover { background: #1e293b; }
 `;
-
-function escapeHtml(value) {
-  return String(value ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
 
 export function createTrustDialogs({ sessionStore = window.sessionStorage } = {}) {
   const SESSION_KEY = 'onaw_session_consented_peers_v1';
