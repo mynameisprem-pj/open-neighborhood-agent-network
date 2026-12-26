@@ -133,6 +133,15 @@ class OakwoodBookingPage {
     return () => this.listeners.delete(fn);
   }
 
+  /** Returns the published schedule and center details, without anything of the visitor's, such as their held slot or bookings. */
+  getPublicSchedule() {
+    return {
+      center: structuredClone(CENTER_INFO),
+      providers: structuredClone(INITIAL_PROVIDERS),
+      availabilityNote: 'A slot is only reserved once it is confirmed on this site.'
+    };
+  }
+
   allSlotIds() {
     return INITIAL_PROVIDERS.flatMap((p) => p.slots.map((s) => s.slotId));
   }

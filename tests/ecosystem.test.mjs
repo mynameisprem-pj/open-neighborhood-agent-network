@@ -11,6 +11,9 @@ import {
 } from '../packages/network-linker/src/index.js';
 import { probeAgenticSite } from '../packages/discovery-index/src/index.js';
 import { html, safeUrl } from '../packages/consent-policy-ui/src/html.js';
+import { registerActions as shareFood } from '../sites/food-restaurant/bridge/bridge-actions.js';
+import { registerActions as shareServices } from '../sites/local-services/bridge/bridge-actions.js';
+import { registerActions as shareBooking } from '../sites/appointments-booking/bridge/bridge-actions.js';
 import { App as FoodApp } from '../sites/food-restaurant/script.js';
 import { App as ServicesApp } from '../sites/local-services/script.js';
 import { App as BookingApp } from '../sites/appointments-booking/script.js';
@@ -116,6 +119,51 @@ test('Spec: every published network has a front agent that can call an internal 
     const internal = tools.filter((t) => t.instructions && t.name !== frontMan).map((t) => t.name);
     const front = tools.find((t) => t.name === frontMan);
     assert.ok(internal.some((name) => front.tools.includes(name)), `${site} has no internal agent`);
+  }
+});
+
+async function hubOriginInUse() {
+  const hubScript = await fs.readFile(path.join(ROOT_DIR, 'sites/hub/script.js'), 'utf8');
+  return hubScript.match(/url:\s*'([^']+)'/)[1];
+}
+
+test('Linking: partners share one read of public facts, only with the Hub', async () => {
+  const secret = 'Private Visitor';
+  FoodApp.page.addItem('harvest-quinoa-bowl', 1, secret);
+  ServicesApp.page.configureServiceDraft({ serviceId: 'leak-drain-plumbing', estimatedHours: 1, issueNotes: secret });
+  const held = BookingApp.page.holdSlotSelection('tutor-today-1700');
+  BookingApp.page.confirmBooking({ attendeeName: secret, expectedVersion: held.state.version });
+  assert.equal(BookingApp.page.getState().bookings[0].attendeeName, secret);
+
+  const hubOrigin = await hubOriginInUse();
+  const expected = [
+    [shareFood, ['menu', 'restaurant']],
+    [shareServices, ['provider', 'services']],
+    [shareBooking, ['availabilityNote', 'center', 'providers']]
+  ];
+  for (const [share, keys] of expected) {
+    const shared = [];
+    share({ register: (action) => shared.push(action) });
+    assert.equal(shared.length, 1);
+    assert.equal(shared[0].effect, 'read');
+    assert.equal(shared[0].availability, 'bridge');
+    assert.deepEqual(shared[0].callerOrigins, [hubOrigin]);
+    const facts = shared[0].execute({});
+    assert.deepEqual(Object.keys(facts).sort(), keys);
+    assert.doesNotMatch(JSON.stringify(facts), new RegExp(secret));
+  }
+});
+
+test('Least privilege: internal agents can only read', async () => {
+  for (const site of ['hub', 'food-restaurant', 'local-services', 'appointments-booking']) {
+    const dir = path.join(ROOT_DIR, 'sites', site);
+    const manifest = JSON.parse(await fs.readFile(path.join(dir, 'agent-manifest.json'), 'utf8'));
+    const { front_man: frontMan, hocon } = manifest.networks[0];
+    const { tools } = JSON.parse(await fs.readFile(path.join(dir, hocon), 'utf8'));
+    for (const agent of tools.filter((t) => t.instructions && t.name !== frontMan)) {
+      assert.equal(agent.tools.length, 1, agent.name);
+      assert.match(agent.tools[0], /^website_get_/, agent.name);
+    }
   }
 });
 

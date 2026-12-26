@@ -25,6 +25,12 @@ Today, local restaurants, repair cooperatives, and community clinics are forced 
 
 ---
 
+### Live partner answers
+
+The Hub's partners answer with real prices and open slots. Each one shares a single read from `bridge/bridge-actions.js`, only with the Hub's origin, and never a visitor's cart or bookings. All four sites must run the same `runtime/` version, so deploy them together.
+
+---
+
 ## Reusable Open-Source Building Blocks (`packages/`)
 
 Any developer agentifying a website can adopt these zero-dependency ES modules directly:
@@ -32,7 +38,7 @@ Any developer agentifying a website can adopt these zero-dependency ES modules d
 1. **[`@open-neighborhood/discovery-index`](./packages/discovery-index)** — Probes `/agent-manifest.json` across origins with timeouts and schema checks, merges static JSON directories with user-added `localStorage` peers, and ranks local capabilities.
 2. **[`@open-neighborhood/consent-policy-ui`](./packages/consent-policy-ui)** — Shadow-DOM `<div data-onaw-trust-dialog>` Peer Network Consent Cards (showing **Allow Once**, **Allow for Session**, **Decline**, and shared vs. withheld context keys), Write-Action Confirmation Modals, and `assistant-host.css` for unclipped `data-ns-slot` embedding.
 3. **[`@open-neighborhood/network-linker`](./packages/network-linker)** — Fail-closed validator for `agent-manifest.json` and `*.network.json`, `peer_policy` + `allowed_peers` / `deny_origins` enforcement, `links.json` symbolic resolution, and `filterPrivateContext(slyData, allowedKeys)`.
-4. **[`@open-neighborhood/agentic-runtime-core`](./packages/agentic-runtime-core)** — Drop-in adapter wiring the unmodified `neuro-san-web` browser `Engine` (`onConsent` & `onActionConfirm`) to standardized trust cards and live `TrustAuditLog` telemetry.
+4. **[`@open-neighborhood/agentic-runtime-core`](./packages/agentic-runtime-core)** — Drop-in adapter wiring the official agentic-web browser `Engine` (`onConsent` & `onActionConfirm`) to standardized trust cards and live `TrustAuditLog` telemetry.
 
 For deep architectural and security details (including token cost notes, `expectedVersion` optimistic concurrency, and isolated action bridges), see **[`docs/ARCHITECTURE_AND_TRUST.md`](./docs/ARCHITECTURE_AND_TRUST.md)**.
 

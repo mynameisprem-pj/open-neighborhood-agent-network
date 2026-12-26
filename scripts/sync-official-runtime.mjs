@@ -7,6 +7,9 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '..');
 const VENDOR_DIR = path.join(ROOT_DIR, '.vendor', 'agentic-web');
 const REPO_URL = 'https://github.com/cognizant-ai-labs/agentic-web.git';
+// The networks are built for this version. Its compiler and runtime must match, so move
+// this on purpose, then rebuild and test all four sites.
+const PINNED_COMMIT = '3655714f0182f834c561b78ba012a9c604b569c1';
 
 const SITE_DIRS = [
   'sites/hub',
@@ -32,10 +35,10 @@ async function main() {
   if (!(await exists(VENDOR_DIR))) {
     console.log(`  → Cloning ${REPO_URL} into .vendor/agentic-web ...`);
     execFileSync('git', ['clone', '--depth', '1', REPO_URL, VENDOR_DIR], { stdio: 'inherit' });
-  } else {
-    console.log('  → Updating existing .vendor/agentic-web snapshot...');
-    execFileSync('git', ['-C', VENDOR_DIR, 'pull', '--ff-only'], { stdio: 'inherit' });
   }
+  console.log(`  → Checking out pinned commit ${PINNED_COMMIT.slice(0, 7)} ...`);
+  execFileSync('git', ['-C', VENDOR_DIR, 'fetch', '--depth', '1', 'origin', PINNED_COMMIT], { stdio: 'inherit' });
+  execFileSync('git', ['-C', VENDOR_DIR, 'checkout', '--quiet', '--detach', PINNED_COMMIT], { stdio: 'inherit' });
 
   const skillRuntimeDir = path.join(VENDOR_DIR, 'skills', 'agentify-website', 'runtime');
   const buildScriptPath = path.join(VENDOR_DIR, 'skills', 'agentify-website', 'scripts', 'build_network.mjs');
