@@ -14,9 +14,9 @@ const resetConsentBtn = document.getElementById('reset-consent-btn');
 const customPeerForm = document.getElementById('custom-peer-form');
 
 const SAMPLE_PROMPTS_BY_CAT = {
-  food: 'Ask Hearth & Crumb Kitchen what kinds of dishes and vegan/gluten-free options it offers, then pin it to my plan.',
-  services: 'Ask CivicFix Local Services what home repairs and errand services it offers, then pin it to my plan.',
-  appointments: 'Ask Oakwood Community Scheduling what clinic, tutoring, and equipment bookings it offers, then pin it to my plan.'
+  food: 'Ask Hearth & Crumb Kitchen which dishes are vegan and gluten-free and what they cost, then pin it to my plan.',
+  services: 'Ask CivicFix Local Services what a one-hour leaky sink repair costs and when they can come, then pin it to my plan.',
+  appointments: 'Ask Oakwood Community Scheduling which tutoring slots are open and what they cost, then pin it to my plan.'
 };
 
 let runtimeCtx = null;
@@ -134,7 +134,7 @@ runtimeCtx = await bootNeighborhoodSite({
   mountSelector: '#assistant-root',
   siteName: 'Oakwood Neighborhood Hub',
   privateContextProvider: () => App.page.getSnapshot().rawResidentProfile,
-  allowedPeerContextKeys: App.page.getSnapshot().allowedPeerContextKeys,
+  assistantReadableKeys: App.page.getSnapshot().allowedPeerContextKeys,
   peerTitlesByOrigin: {
     'https://hearth-crumb-food.vercel.app': 'Hearth & Crumb Kitchen',
     'https://civicfix-services.vercel.app': 'CivicFix Local Services',

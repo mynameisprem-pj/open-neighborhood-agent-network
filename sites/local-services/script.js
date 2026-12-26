@@ -111,6 +111,11 @@ class CivicFixPage {
     return () => this.listeners.delete(fn);
   }
 
+  /** Returns the services, rates and provider details, without anything of the visitor's, such as their estimate or work orders. */
+  getPublicServices() {
+    return { provider: structuredClone(PROVIDER_INFO), services: structuredClone(SERVICE_CATALOG) };
+  }
+
   serviceIds() {
     return SERVICE_CATALOG.map((s) => s.id);
   }

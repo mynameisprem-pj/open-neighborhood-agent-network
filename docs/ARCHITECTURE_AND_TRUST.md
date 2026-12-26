@@ -1,6 +1,6 @@
 # Architecture, Cross-Site Linking & Trust Model
 
-This document explains how **Open Neighborhood Agent Network** implements multi-site discovery, explicit user consent, private-context (`sly_data`) filtering, and grounded page actions in strict conformance with the [Worldwide Agentic Web Specification](https://github.com/cognizant-ai-labs/agentic-web).
+This document explains how **Open Neighborhood Agent Network** implements multi-site discovery, explicit user consent, private-detail protection, and grounded page actions in strict conformance with the [Worldwide Agentic Web Specification](https://github.com/cognizant-ai-labs/agentic-web).
 
 ---
 
@@ -26,18 +26,22 @@ Browsers scope cookies by hostname (ignoring port). Serving/opening the Hub at `
 
 1. **Pre-Contact Consent Card:**
    - Before contacting any external origin, `engine.onConsent` mounts `@open-neighborhood/consent-policy-ui` (`<div data-onaw-trust-dialog>` inside an isolated Shadow DOM).
-   - The card displays the partner's human title, exact network URL, `peer_policy.mode`, task summary (kept under 140 characters by `partner_rules`), and a live preview of which resident preference keys are **Shared** vs **Strictly Withheld**.
+   - The card displays the partner's human title, site address, `peer_policy.mode`, the exact request (kept under 140 characters by `partner_rules`), and which saved details the Hub's assistant can read. It says that none are attached, because the partner receives only the request text.
    - **Allow Once** permits that single call; **Allow for Session** caches approval for that origin until reload or until the visitor clicks **Reset Session Consents**; **Decline** aborts immediately with zero network traffic sent to the partner.
 
 2. **Client-Side BYOK Execution & Isolated Action Bridge:**
-   - After consent, the Hub's browser fetches the partner's `agent-manifest.json`, `<network>.network.json`, `links.json`, and loads `bridge/action-bridge.html` (which lists no action module and executes none of the partner's page scripts).
+   - After consent, the Hub's browser fetches the partner's `agent-manifest.json`, `<network>.network.json`, `links.json`, and loads `bridge/action-bridge.html`. That page runs in a hidden frame on the partner's origin and shares only what `bridge/bridge-actions.js` registers.
+   - Each partner shares one read with the Hub's exact origin: the menu, the service rates or the published schedule. The answer never includes a visitor's cart, estimate, work orders or bookings. Any other origin gets no tools.
    - Model inference runs strictly in the visitor's browser against the visitor's configured BYOK router and API key—never sent to the Hub host or partner hosts.
-   - Because remote callers do not receive a partner's `website_*` DOM tools, a calling site can never silently mutate a visitor's cart or booking on another origin. Instead, the partner answers what it offers and how to book, and the Hub pins a **1-Click Handoff Card** (`?prompt=...` prefill, never auto-submitted) so the visitor finishes live state changes directly on the partner's own page.
+   - Partners share no write, so the Hub cannot change a cart or booking on another origin. The partner answers with prices and open slots, and the Hub pins a **1-Click Handoff Card** (`?prompt=...` prefill, never auto-submitted) so the visitor finishes on the partner's own page.
+   - These demo sites have no server. The Hub sees each site's published schedule, so a slot booked in one browser still shows as open to the Hub.
    - Note on token usage: the runtime's built-in token estimate counts the short request string; executing the partner's front agent uses additional prompt tokens (~2,000–2,500 tokens per partner call) on the visitor's key.
 
-3. **Private Context (`sly_data`) Filtering & Zero-PII Requests:**
-   - `partner_rules` instructs the Hub never to include names, emails, phone numbers, gate codes, or booking codes in partner requests, and visitors verify the exact request on the consent card.
-   - `@open-neighborhood/network-linker`'s `filterPrivateContext(slyData, allowedKeys)` strips non-allowlisted fields (`home_gate_code`, `saved_payment_last4`) before any context leaves the local vault.
+3. **Private Details:**
+   - The Hub's assistant can read three saved preferences: neighborhood, diet and preferred time. `home_gate_code` and `saved_payment_last4` never reach it: its read tool returns only their names.
+   - A partner receives only the request text. The network has no `allow.to_downstream` rule, so the runtime attaches no private context (`sly_data`).
+   - The assistant may mention a preference in a request. `partner_rules` tells it never to include names, emails, phone numbers or booking codes. The runtime does not filter the text, so the visitor checks it on the consent card. After **Allow for Session**, later requests to that site go without a card.
+   - `@open-neighborhood/network-linker`'s `filterPrivateContext(slyData, allowedKeys)` sorts saved details into readable and hidden for the card, and is available to sites that do forward private context.
 
 ---
 

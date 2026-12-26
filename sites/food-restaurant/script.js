@@ -128,6 +128,11 @@ class HearthCrumbPage {
     return () => this.listeners.delete(fn);
   }
 
+  /** Returns the menu and restaurant details, without anything of the visitor's, such as their cart or orders. */
+  getPublicMenu() {
+    return { restaurant: structuredClone(RESTAURANT_INFO), menu: structuredClone(MENU_ITEMS) };
+  }
+
   catalogIds() {
     return MENU_ITEMS.map((item) => item.id);
   }

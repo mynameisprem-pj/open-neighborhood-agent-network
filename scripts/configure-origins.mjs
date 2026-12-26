@@ -28,7 +28,10 @@ const TARGET_FILES = [
   'sites/local-services/civicfix_assistant.hocon',
   'sites/appointments-booking/index.html',
   'sites/appointments-booking/script.js',
-  'sites/appointments-booking/oakwood_booking_assistant.hocon'
+  'sites/appointments-booking/oakwood_booking_assistant.hocon',
+  'sites/food-restaurant/bridge/bridge-actions.js',
+  'sites/local-services/bridge/bridge-actions.js',
+  'sites/appointments-booking/bridge/bridge-actions.js'
 ];
 
 function parseArgs(argv) {
