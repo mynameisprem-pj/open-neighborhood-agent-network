@@ -14,13 +14,15 @@ const consent = await dialogs.requestPeerConsent({
   peerTitle: 'Hearth & Crumb Kitchen',
   peerPolicy: 'closed (allowlisted)',
   taskSummary: 'Ask what vegan and gluten-free dishes are offered.',
-  sharedContextKeys: ['dietary_preference'],
-  strippedContextKeys: ['home_gate_code', 'saved_payment_last4']
+  assistantReadableKeys: ['dietary_preference'],
+  withheldKeys: ['home_gate_code', 'saved_payment_last4']
 });
 // consent -> { approved: true|false, scope: 'once'|'session'|'declined' }
 ```
 
 Include `src/assistant-host.css` in your site to mount the official `neuro-san-web` UI cleanly in `<div data-ns-slot="...">` containers without horizontal clipping.
+
+The card says that saved details are not attached, because a partner receives only the request text. If you let private context through with an `allow.to_downstream` rule, change `savedDetailsSection` to match.
 
 ## Escaping page text
 

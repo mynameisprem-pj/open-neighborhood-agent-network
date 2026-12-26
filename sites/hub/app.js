@@ -134,7 +134,7 @@ runtimeCtx = await bootNeighborhoodSite({
   mountSelector: '#assistant-root',
   siteName: 'Oakwood Neighborhood Hub',
   privateContextProvider: () => App.page.getSnapshot().rawResidentProfile,
-  allowedPeerContextKeys: App.page.getSnapshot().allowedPeerContextKeys,
+  assistantReadableKeys: App.page.getSnapshot().allowedPeerContextKeys,
   peerTitlesByOrigin: {
     'https://hearth-crumb-food.vercel.app': 'Hearth & Crumb Kitchen',
     'https://civicfix-services.vercel.app': 'CivicFix Local Services',

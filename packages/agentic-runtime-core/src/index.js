@@ -153,7 +153,7 @@ export async function bootNeighborhoodSite({
   mountSelector = '#assistant-root',
   siteName = document.title,
   privateContextProvider = () => ({}),
-  allowedPeerContextKeys = [],
+  assistantReadableKeys = [],
   peerTitlesByOrigin = {},
   onAuditEvent = null,
   bootOptions = {}
@@ -184,7 +184,7 @@ export async function bootNeighborhoodSite({
     const { mode } = normalizePeerPolicy(engine?.top?.manifest?.peer_policy);
 
     const rawPrivate = privateContextProvider() || {};
-    const { filtered, strippedKeys } = filterPrivateContext(rawPrivate, allowedPeerContextKeys);
+    const { filtered, strippedKeys } = filterPrivateContext(rawPrivate, assistantReadableKeys);
 
     const decision = await dialogs.requestPeerConsent({
       peerUrl,
@@ -196,8 +196,8 @@ export async function bootNeighborhoodSite({
         info.reason ||
         info.description ||
         `Delegate your request to ${friendlyTitle} and return a structured result.`,
-      sharedContextKeys: Object.keys(filtered),
-      strippedContextKeys: strippedKeys
+      assistantReadableKeys: Object.keys(filtered),
+      withheldKeys: strippedKeys
     });
 
     if (!decision.approved) {
@@ -213,8 +213,6 @@ export async function bootNeighborhoodSite({
       peerUrl,
       peerTitle: friendlyTitle,
       scope: decision.scope,
-      sharedKeys: Object.keys(filtered),
-      strippedKeys,
       outcome: HANDOFF_OUTCOME.CONFIRMED_SUCCESS
     });
 

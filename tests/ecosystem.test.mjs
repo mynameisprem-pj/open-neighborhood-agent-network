@@ -10,6 +10,7 @@ import {
   filterPrivateContext
 } from '../packages/network-linker/src/index.js';
 import { probeAgenticSite } from '../packages/discovery-index/src/index.js';
+import { savedDetailsSection } from '../packages/consent-policy-ui/src/index.js';
 import { html, safeUrl } from '../packages/consent-policy-ui/src/html.js';
 import { registerActions as shareFood } from '../sites/food-restaurant/bridge/bridge-actions.js';
 import { registerActions as shareServices } from '../sites/local-services/bridge/bridge-actions.js';
@@ -152,6 +153,17 @@ test('Linking: partners share one read of public facts, only with the Hub', asyn
     assert.deepEqual(Object.keys(facts).sort(), keys);
     assert.doesNotMatch(JSON.stringify(facts), new RegExp(secret));
   }
+});
+
+test('Consent: the card says no saved details are attached, and none are', async () => {
+  const card = savedDetailsSection({ assistantReadableKeys: ['dietary_preference'], withheldKeys: ['home_gate_code'] });
+  assert.match(card, /Not attached/);
+  assert.match(card, /can read these[^]*dietary preference[^]*Hidden from your assistant[^]*home gate code/);
+  assert.doesNotMatch(card, /shared/i);
+
+  // An allow rule would let the runtime attach private context, and the card would be wrong.
+  const hub = JSON.parse(await fs.readFile(path.join(ROOT_DIR, 'sites/hub/neighborhood_hub.network.json'), 'utf8'));
+  for (const agent of hub.tools) assert.equal(agent.allow, undefined, agent.name);
 });
 
 test('Least privilege: internal agents can only read', async () => {

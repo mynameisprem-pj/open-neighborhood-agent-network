@@ -113,7 +113,8 @@ const STYLES = `
     border-radius: 999px;
     font-weight: 500;
   }
-  .chip-shared { background: #dcfce7; color: #166534; }
+  .chip-group { font-size: 12px; color: #475569; margin: 8px 0 4px; }
+  .note { font-size: 12px; color: #64748b; }
   .chip-blocked { background: #fee2e2; color: #991b1b; }
   .chip-neutral { background: #e2e8f0; color: #334155; }
   .kv-list {
@@ -163,6 +164,25 @@ const STYLES = `
   }
   .btn-primary:hover { background: #1e293b; }
 `;
+
+/**
+ * The consent card's account of the visitor's saved details. A partner receives only the
+ * request text, so nothing here may say that a field is sent.
+ */
+export function savedDetailsSection({ assistantReadableKeys = [], withheldKeys = [] } = {}) {
+  const chips = (keys, style) =>
+    keys.map((k) => `<span class="chip ${style}">${escapeHtml(String(k).replace(/_/g, ' '))}</span>`).join('');
+  const group = (label, keys, style) =>
+    keys.length ? `<div class="chip-group">${label}</div><div class="chips">${chips(keys, style)}</div>` : '';
+
+  return `
+          <div class="section-box">
+            <div class="section-label">Your Saved Details</div>
+            <div><strong>Not attached.</strong> This site's assistant receives only the request above.</div>
+            ${group('Your assistant can read these, so check the request for them:', assistantReadableKeys, 'chip-neutral')}
+            ${group('Hidden from your assistant:', withheldKeys, 'chip-blocked')}
+          </div>`;
+}
 
 export function createTrustDialogs({ sessionStore = window.sessionStorage } = {}) {
   const SESSION_KEY = 'onaw_session_consented_peers_v1';
@@ -215,20 +235,10 @@ export function createTrustDialogs({ sessionStore = window.sessionStorage } = {}
     const peerTitle = req.peerTitle || req.networkName || req.name || 'Neighborhood Partner Service';
     const policyMode = req.peerPolicy || 'allowlist';
     const taskSummary = req.taskSummary || req.reason || 'Check live availability and options for your request.';
-    const sharedKeys = Array.isArray(req.sharedContextKeys) ? req.sharedContextKeys : [];
-    const strippedKeys = Array.isArray(req.strippedContextKeys) ? req.strippedContextKeys : [];
 
     if (getSessionPeers().has(peerUrl)) {
       return { approved: true, scope: 'session_cached', peerUrl };
     }
-
-    const sharedMarkup = sharedKeys.length
-      ? sharedKeys.map((k) => `<span class="chip chip-shared">✓ Shared: ${escapeHtml(k)}</span>`).join('')
-      : `<span class="chip chip-neutral">Public prompt only (no private profile fields shared)</span>`;
-
-    const strippedMarkup = strippedKeys.length
-      ? strippedKeys.map((k) => `<span class="chip chip-blocked">✕ Withheld: ${escapeHtml(k)}</span>`).join('')
-      : '';
 
     const html = `
       <div class="card">
@@ -243,13 +253,11 @@ export function createTrustDialogs({ sessionStore = window.sessionStorage } = {}
           <div>Your assistant wants to load this independent website's agent network in your browser:</div>
           <div class="origin-pill">🔗 ${escapeHtml(peerUrl)}</div>
           <div class="section-box">
-            <div class="section-label">Task to Delegate</div>
+            <div class="section-label">Exact Request</div>
             <div>${escapeHtml(taskSummary)}</div>
           </div>
-          <div class="section-box">
-            <div class="section-label">Private Context Boundary (sly_data Filter)</div>
-            <div class="chips">${sharedMarkup}${strippedMarkup}</div>
-          </div>
+          ${savedDetailsSection(req)}
+          <div class="note">Allow for Session also lets later requests to this site go without asking.</div>
         </div>
         <div class="footer">
           <button type="button" class="btn-cancel" data-action="decline">Decline</button>

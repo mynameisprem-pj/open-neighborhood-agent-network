@@ -19,7 +19,7 @@
     <div class="hero-pills">
       <span class="hero-pill">🔑 BYOK Client Execution</span>
       <span class="hero-pill">🛡️ Fail-Closed Peer Policy</span>
-      <span class="hero-pill">🔒 Private Context Shield</span>
+      <span class="hero-pill">🔒 Private Details Stay Hidden</span>
     </div>
   </header>
 
@@ -58,18 +58,19 @@
 
       <div class="card">
         <div class="card-head">
-          <h2>Trust, Consent &amp; Private Context Shield (sly_data)</h2>
+          <h2>Trust, Consent &amp; Private Details</h2>
           <button type="button" id="reset-consent-btn" style="border:1px solid var(--border);background:#fff;border-radius:8px;padding:6px 11px;font-size:12px;font-weight:600;cursor:pointer;">
             Reset Session Consents
           </button>
         </div>
         <div class="privacy-grid">
           <div class="priv-box priv-shared">
-            <strong style="color:var(--green);display:block;margin-bottom:6px;">✓ Hub-Readable Preferences</strong>
+            <strong style="color:var(--green);display:block;margin-bottom:6px;">✓ Your Assistant Can Read</strong>
             <div id="priv-shared-list"></div>
+            <div style="margin-top:6px;font-size:12px;color:var(--muted);">Never attached to a partner request. Your assistant may mention them in its wording, which the consent card shows.</div>
           </div>
           <div class="priv-box priv-blocked">
-            <strong style="color:var(--red);display:block;margin-bottom:6px;">✕ Strictly Withheld From Models &amp; Peers</strong>
+            <strong style="color:var(--red);display:block;margin-bottom:6px;">✕ Hidden From Your Assistant and Partners</strong>
             <div id="priv-blocked-list"></div>
           </div>
         </div>
