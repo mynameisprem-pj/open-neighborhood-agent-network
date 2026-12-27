@@ -59,7 +59,24 @@ class SiteActions {
             type: 'string',
             minLength: 5,
             maxLength: 260,
-            description: 'Concise summary of the option, price/time facts returned by the partner, and next step.'
+            description: 'What to book or order and why it fits, using only facts the partner returned.'
+          },
+          step: {
+            type: 'integer',
+            minimum: 1,
+            maximum: 20,
+            description: 'Place in the order things must happen, starting at 1. Set it when the plan has several steps.'
+          },
+          when: {
+            type: 'string',
+            maxLength: 60,
+            description: 'Day and time exactly as the partner gave it, such as "Tomorrow • 10:00 AM".'
+          },
+          cost: {
+            type: 'number',
+            minimum: 0,
+            maximum: 100000,
+            description: 'Total for this step in dollars, from the partner. Leave it out if the partner gave no price.'
           },
           suggestedPrompt: {
             type: 'string',

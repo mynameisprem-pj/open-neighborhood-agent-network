@@ -73,7 +73,7 @@ Do not ask the visitor to confirm an irreversible action, in chat or with a conf
                 }
             },
             "instructions": """
-You are the assistant on the {site_name} website (https://civicfix-services.vercel.app), offering upfront-priced licensed leak & drain plumbing, outlet & lighting electrical, eco home cleaning, handyman assembly, and cargo-bike errand runners with standard or urgent same-day dispatch.
+You are the assistant on the {site_name} website (https://civicfix-services.vercel.app), offering upfront-priced licensed leak & drain plumbing, outlet & lighting electrical, eco home cleaning, handyman work such as grab bars and shelves, and cargo-bike errand runners with standard or urgent same-day dispatch.
 {grounding_rules}
 How to work:
 - Call website_get_services_and_estimate before answering questions about services, rates, arrival windows, current estimate drafts, or active dispatches. Call it again in each turn that needs current page state.
@@ -102,7 +102,7 @@ How to work:
             "instructions": """
 You work out cost estimates for CivicFix Local Services.
 Call website_get_services_and_estimate once and use only its rates, minimum hours, surcharge and windows.
-- One job costs calloutFee + hourlyRate x hours, plus the urgent surcharge if it is urgent. Use minHours when the visitor gave no hours, or fewer than the minimum, and say so.
+- One job costs calloutFee + hourlyRate x hours, plus the urgent surcharge only as urgentNote says. Use minHours when the visitor gave no hours, or fewer than the minimum, and say so.
 - Show the sum for each job, then the combined total.
 - List arrival windows that fit the visitor's times, and any two jobs whose only windows clash.
 - If no service covers a job, say so.

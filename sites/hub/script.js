@@ -5,7 +5,7 @@
 
 import { NeighborhoodDiscoveryIndex } from '../../packages/discovery-index/src/index.js';
 
-const STORAGE_KEY = 'open_neighborhood_hub_state_v1';
+const STORAGE_KEY = 'open_neighborhood_hub_state_v2';
 
 class NeighborhoodHubPage {
   constructor() {
@@ -29,8 +29,8 @@ class NeighborhoodHubPage {
       version: 1,
       residentProfile: {
         neighborhood: 'Oakwood',
-        dietary_preference: 'Vegan & Gluten-Free friendly',
-        preferred_day_window: 'Late Afternoon (After 2:00 PM)',
+        dietary_preference: 'Gluten-free',
+        preferred_day_window: 'Mornings',
         home_gate_code: '4829# (Private — Never Share)',
         saved_payment_last4: 'Visa •••• 8842 (Private — Never Share)'
       },
@@ -124,19 +124,35 @@ class NeighborhoodHubPage {
         summary: p.summary,
         capabilities: p.capabilities
       })),
-      planItems: structuredClone(this.state.planItems)
+      planItems: this.getPlanSummary().steps
     };
   }
 
   getSnapshot() {
     return {
       ...this.getPublicStateForAgent(),
+      plan: this.getPlanSummary(),
       rawResidentProfile: structuredClone(this.state.residentProfile),
       allowedPeerContextKeys: [...this.state.allowedPeerContextKeys]
     };
   }
 
-  addPlanHandoff({ businessTitle, category, targetSiteUrl, summary, suggestedPrompt = '' }) {
+  /**
+   * The plan in the order things happen, with the total of the prices partners quoted.
+   * Steps without a number come last.
+   */
+  getPlanSummary() {
+    const last = Number.MAX_SAFE_INTEGER;
+    const steps = structuredClone(this.state.planItems).sort((a, b) => (a.step ?? last) - (b.step ?? last));
+    const priced = steps.filter((item) => item.cost !== null);
+    return {
+      steps,
+      total: Number(priced.reduce((sum, item) => sum + item.cost, 0).toFixed(2)),
+      unpricedCount: steps.length - priced.length
+    };
+  }
+
+  addPlanHandoff({ businessTitle, category, targetSiteUrl, summary, suggestedPrompt = '', step, when = '', cost }) {
     const cleanTitle = String(businessTitle || '').trim();
     const cleanUrl = String(targetSiteUrl || '').trim().replace(/\/$/, '');
     if (!cleanTitle || !cleanUrl.startsWith('http')) {
@@ -155,6 +171,9 @@ class NeighborhoodHubPage {
       targetSiteUrl: cleanUrl,
       summary: String(summary || '').trim().slice(0, 260),
       suggestedPrompt: cleanPrompt,
+      step: Number.isInteger(step) && step > 0 ? step : null,
+      when: String(when || '').trim().slice(0, 60),
+      cost: Number.isFinite(cost) && cost >= 0 ? cost : null,
       handoffUrl
     };
 
