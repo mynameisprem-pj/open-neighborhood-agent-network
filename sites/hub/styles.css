@@ -227,6 +227,16 @@ body {
 }
 .example-card .btn { flex: none; font-size: 14px; padding: 10px 18px; }
 .example-card .plan-note { margin: 12px 0 0; }
+.example-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn:disabled { opacity: 0.6; cursor: default; }
+.preview-status:empty { display: none; }
+.preview-status {
+  margin: 0 0 12px;
+  padding: 9px 14px;
+  background: var(--accent-soft);
+  border-radius: 9px;
+  font-size: 13px;
+}
 
 .plan-list { margin: 0; padding: 0; list-style: none; }
 

@@ -16,6 +16,7 @@ import { registerActions as shareFood } from '../sites/food-restaurant/bridge/br
 import { registerActions as shareServices } from '../sites/local-services/bridge/bridge-actions.js';
 import { registerActions as shareBooking } from '../sites/appointments-booking/bridge/bridge-actions.js';
 import { App as HubApp } from '../sites/hub/script.js';
+import { PREVIEW_STEPS, runPreview } from '../sites/hub/preview.js';
 import { App as FoodApp } from '../sites/food-restaurant/script.js';
 import { App as ServicesApp } from '../sites/local-services/script.js';
 import { App as BookingApp } from '../sites/appointments-booking/script.js';
@@ -199,6 +200,45 @@ test('Demo story: partners can still answer the caregiver example', () => {
     (item) => item.category === 'Nourish Bowls' && ['gluten-free', 'nut-free'].every((tag) => item.dietary.includes(tag))
   );
   assert.ok(safe.length >= 2);
+});
+
+test('No-key preview: reads only after consent and builds the story plan', async () => {
+  const shared = {};
+  for (const [id, share] of [['hearth-crumb-food', shareFood], ['civicfix-services', shareServices], ['oakwood-booking', shareBooking]]) {
+    share({ register: (action) => { shared[id] = action; } });
+  }
+  const { peers } = JSON.parse(await fs.readFile(path.join(ROOT_DIR, 'sites/hub/neighborhood-index.json'), 'utf8'));
+  HubApp.page.peers = peers;
+
+  const run = async (declinedId) => {
+    HubApp.page.clearPlan();
+    const read = [];
+    const result = await runPreview({
+      page: HubApp.page,
+      requestConsent: async ({ peerUrl }) => ({ approved: peerUrl !== peers.find((p) => p.id === declinedId)?.origin }),
+      onStatus: () => {},
+      onAudit: () => {},
+      read: async (origin, name) => {
+        const { id } = peers.find((p) => p.origin === origin);
+        assert.equal(shared[id].name, name);
+        read.push(id);
+        return shared[id].execute({});
+      }
+    });
+    return { ...result, read, plan: HubApp.page.getPlanSummary() };
+  };
+
+  const full = await run();
+  assert.deepEqual(full.plan.steps.map((s) => s.when), ['Today 3:30 PM – 5:30 PM', 'Tomorrow • 10:00 AM', 'Tomorrow • order for dinner']);
+  assert.equal(full.plan.total, 182);
+  assert.ok(full.plan.steps.every((s) => s.viaPreview));
+
+  const partial = await run('oakwood-booking');
+  assert.ok(!partial.read.includes('oakwood-booking'));
+  assert.equal(partial.plan.steps.length, PREVIEW_STEPS.length - 1);
+  assert.match(partial.skipped[0], /declined/);
+  HubApp.page.clearPlan();
+  HubApp.page.peers = [];
 });
 
 test('Least privilege: internal agents can only read', async () => {

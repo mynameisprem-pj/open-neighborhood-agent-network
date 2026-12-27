@@ -1,6 +1,8 @@
 import { App } from './script.js';
 import { boot } from './runtime/index.js';
 import { bootNeighborhoodSite, sendPromptToAssistant } from '../../packages/agentic-runtime-core/src/index.js';
+import { createTrustDialogs } from '../../packages/consent-policy-ui/src/index.js';
+import { runPreview } from './preview.js';
 import { html, safeUrl } from '../../packages/consent-policy-ui/src/html.js';
 
 const peerGrid = document.getElementById('peer-grid');
@@ -8,6 +10,8 @@ const planContainer = document.getElementById('plan-container');
 const clearPlanBtn = document.getElementById('clear-plan-btn');
 const exampleCard = document.getElementById('example-card');
 const exampleBtn = document.getElementById('example-btn');
+const previewBtn = document.getElementById('preview-btn');
+const previewStatus = document.getElementById('preview-status');
 const exampleText = document.getElementById('example-text');
 const sharedBox = document.getElementById('priv-shared-list');
 const blockedBox = document.getElementById('priv-blocked-list');
@@ -36,7 +40,7 @@ function renderSnapshot(snap = App.page.getSnapshot()) {
             <div class="peer-top">
               <span class="cat-tag">${p.category}</span>
               <span class="status-dot ${online ? 'status-online' : 'status-offline'}">
-                ${online ? '● Manifest Verified' : '○ Offline'}
+                ${online ? '● Site verified' : '○ Offline'}
               </span>
             </div>
             <h3>${p.title}</h3>
@@ -88,6 +92,9 @@ function renderSnapshot(snap = App.page.getSnapshot()) {
         <strong>$${total.toFixed(2)}</strong>
       </div>
       <p class="plan-note">Nothing is booked yet. Confirm each step on its own site.</p>
+      ${steps.some((item) => item.viaPreview)
+        ? html`<p class="plan-note"><strong>No-key preview:</strong> each business's own site gave the prices, and fixed rules picked the options. No AI was used. To have the assistant do this, add a key, clear the plan and ask it.</p>`
+        : ''}
     `;
   }
   exampleCard.hidden = snap.planItems.length > 0;
@@ -98,11 +105,11 @@ function renderSnapshot(snap = App.page.getSnapshot()) {
   const allowSet = new Set(snap.allowedPeerContextKeys || []);
   sharedBox.innerHTML = Object.entries(raw)
     .filter(([k]) => allowSet.has(k))
-    .map(([k, v]) => html`<div>✓ <strong>${k}:</strong> ${v}</div>`)
+    .map(([k, v]) => html`<div>✓ <strong>${k.replace(/_/g, ' ')}:</strong> ${v}</div>`)
     .join('');
   blockedBox.innerHTML = Object.entries(raw)
     .filter(([k]) => !allowSet.has(k))
-    .map(([k, v]) => html`<div>✕ <strong>${k}:</strong> ${v}</div>`)
+    .map(([k, v]) => html`<div>✕ <strong>${k.replace(/_/g, ' ')}:</strong> ${v}</div>`)
     .join('');
 }
 
@@ -123,7 +130,26 @@ peerGrid.addEventListener('click', (e) => {
 
 exampleBtn.addEventListener('click', () => askAssistant(exampleBtn, exampleText.textContent.trim()));
 
-clearPlanBtn.addEventListener('click', () => App.page.clearPlan());
+previewBtn.addEventListener('click', async () => {
+  previewBtn.disabled = true;
+  try {
+    await runPreview({
+      page: App.page,
+      requestConsent: createTrustDialogs().requestPeerConsent,
+      onStatus: (text) => {
+        previewStatus.textContent = text;
+      },
+      onAudit: (type, details) => runtimeCtx?.audit.record(type, details)
+    });
+  } finally {
+    previewBtn.disabled = false;
+  }
+});
+
+clearPlanBtn.addEventListener('click', () => {
+  previewStatus.textContent = '';
+  App.page.clearPlan();
+});
 
 planContainer.addEventListener('click', (e) => {
   const btn = e.target.closest('[data-remove-plan]');
@@ -145,6 +171,7 @@ App.page.subscribe(renderSnapshot);
 
 // Probe all local business manifests immediately, then boot Hub runtime
 await App.page.refreshDirectory();
+previewBtn.disabled = false;
 
 runtimeCtx = await bootNeighborhoodSite({
   bootRuntime: boot,

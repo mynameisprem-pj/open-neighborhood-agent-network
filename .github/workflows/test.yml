@@ -1,0 +1,28 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Fetch the official compiler and runtime
+        run: npm run setup:official
+      - run: npm run build:networks
+      - name: Committed runtime and networks match the official build
+        run: git diff --exit-code
+      - name: Point the sites at local origins
+        run: npm run origins:local
+      - run: npm test

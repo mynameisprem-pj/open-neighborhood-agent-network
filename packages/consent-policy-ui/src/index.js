@@ -236,9 +236,30 @@ export function createTrustDialogs({ sessionStore = window.sessionStorage } = {}
     const policyMode = req.peerPolicy || 'allowlist';
     const taskSummary = req.taskSummary || req.reason || 'Check live availability and options for your request.';
 
-    if (getSessionPeers().has(peerUrl)) {
+    if (!req.publicRead && getSessionPeers().has(peerUrl)) {
       return { approved: true, scope: 'session_cached', peerUrl };
     }
+
+    // publicRead: the page itself reads public facts. No assistant runs and no text is sent.
+    const details = req.publicRead
+      ? `<div>This page wants to read public facts from this independent website:</div>
+          <div class="origin-pill">🔗 ${escapeHtml(peerUrl)}</div>
+          <div class="section-box">
+            <div class="section-label">What It Reads</div>
+            <div>${escapeHtml(req.publicRead)}</div>
+          </div>
+          <div class="section-box">
+            <div class="section-label">What It Sends</div>
+            <div><strong>Nothing about you.</strong> Your request and saved details stay on this page.</div>
+          </div>`
+      : `<div>Your assistant wants to load this independent website's agent network in your browser:</div>
+          <div class="origin-pill">🔗 ${escapeHtml(peerUrl)}</div>
+          <div class="section-box">
+            <div class="section-label">Exact Request</div>
+            <div>${escapeHtml(taskSummary)}</div>
+          </div>
+          ${savedDetailsSection(req)}
+          <div class="note">Allow for Session also lets later requests to this site go without asking.</div>`;
 
     const html = `
       <div class="card">
@@ -246,22 +267,15 @@ export function createTrustDialogs({ sessionStore = window.sessionStorage } = {}
           <div class="badge-icon badge-peer">🛡️</div>
           <div class="title-wrap">
             <h2>Connect to ${escapeHtml(peerTitle)}?</h2>
-            <p class="subtitle">Explicit Peer Network Handoff • Policy: <strong>${escapeHtml(policyMode)}</strong></p>
+            <p class="subtitle">Your choice • Policy: <strong>${escapeHtml(policyMode)}</strong></p>
           </div>
         </div>
         <div class="body">
-          <div>Your assistant wants to load this independent website's agent network in your browser:</div>
-          <div class="origin-pill">🔗 ${escapeHtml(peerUrl)}</div>
-          <div class="section-box">
-            <div class="section-label">Exact Request</div>
-            <div>${escapeHtml(taskSummary)}</div>
-          </div>
-          ${savedDetailsSection(req)}
-          <div class="note">Allow for Session also lets later requests to this site go without asking.</div>
+          ${details}
         </div>
         <div class="footer">
           <button type="button" class="btn-cancel" data-action="decline">Decline</button>
-          <button type="button" class="btn-secondary" data-action="session">Allow for Session</button>
+          ${req.publicRead ? '' : '<button type="button" class="btn-secondary" data-action="session">Allow for Session</button>'}
           <button type="button" class="btn-primary" data-action="once">Allow Once</button>
         </div>
       </div>
@@ -274,7 +288,7 @@ export function createTrustDialogs({ sessionStore = window.sessionStorage } = {}
       shadow.querySelector('[data-action="once"]').addEventListener('click', () => {
         cleanup({ approved: true, scope: 'once', peerUrl });
       });
-      shadow.querySelector('[data-action="session"]').addEventListener('click', () => {
+      shadow.querySelector('[data-action="session"]')?.addEventListener('click', () => {
         rememberSessionPeer(peerUrl);
         cleanup({ approved: true, scope: 'session', peerUrl });
       });
