@@ -152,7 +152,7 @@ class NeighborhoodHubPage {
     };
   }
 
-  addPlanHandoff({ businessTitle, category, targetSiteUrl, summary, suggestedPrompt = '', step, when = '', cost }) {
+  addPlanHandoff({ businessTitle, category, targetSiteUrl, summary, suggestedPrompt = '', step, when = '', cost, viaPreview = false }) {
     const cleanTitle = String(businessTitle || '').trim();
     const cleanUrl = String(targetSiteUrl || '').trim().replace(/\/$/, '');
     if (!cleanTitle || !cleanUrl.startsWith('http')) {
@@ -174,6 +174,7 @@ class NeighborhoodHubPage {
       step: Number.isInteger(step) && step > 0 ? step : null,
       when: String(when || '').trim().slice(0, 60),
       cost: Number.isFinite(cost) && cost >= 0 ? cost : null,
+      viaPreview: viaPreview === true,
       handoffUrl
     };
 

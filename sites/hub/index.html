@@ -4,6 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Oakwood Neighborhood Hub — Open Agentic Web</title>
+  <meta name="description" content="Ask once. Independent local businesses answer from their own websites, with your approval, and you get one plan in order.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏘️</text></svg>">
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="/packages/consent-policy-ui/src/assistant-host.css">
 </head>
@@ -13,13 +15,13 @@
       <div class="hero-badge" aria-hidden="true">🏘️</div>
       <div>
         <h1>Oakwood Neighborhood Hub</h1>
-        <p class="hero-sub">Discover local food, home services, and appointments across independent websites — 100% in your browser with explicit consent.</p>
+        <p class="hero-sub">One request, several local businesses, one plan. Each business answers from its own website, and only after you say yes.</p>
       </div>
     </div>
     <div class="hero-pills">
-      <span class="hero-pill">🔑 BYOK Client Execution</span>
-      <span class="hero-pill">🛡️ Fail-Closed Peer Policy</span>
-      <span class="hero-pill">🔒 Private Details Stay Hidden</span>
+      <span class="hero-pill">🌐 Runs in your browser</span>
+      <span class="hero-pill">🛡️ Asks you before each business answers</span>
+      <span class="hero-pill">🔒 Private details stay hidden</span>
     </div>
   </header>
 
@@ -29,7 +31,11 @@
         <h2>Bringing someone home from hospital?</h2>
         <p>Ask once. Each local business answers from its own website, after you approve, and you get one plan in the right order.</p>
         <blockquote id="example-text">My dad comes home from hospital tomorrow. He has a nut allergy. I need a grab bar fitted today, a physio visit tomorrow morning and a gluten-free dinner for two tomorrow. Add it all to my plan.</blockquote>
-        <button type="button" class="btn btn-ask" id="example-btn">Try this example</button>
+        <div class="example-actions">
+          <button type="button" class="btn btn-ask" id="preview-btn" disabled>See it work, no key needed</button>
+          <button type="button" class="btn btn-visit" id="example-btn">Ask the AI assistant</button>
+        </div>
+        <p class="plan-note">The no-key preview reads each site live but uses fixed rules, not AI. The assistant needs an AI key or a sign-in.</p>
         <p class="plan-note">The businesses here are demos, so nothing is really booked or charged.</p>
       </div>
 
@@ -38,28 +44,29 @@
           <h2>My Neighborhood Action Plan</h2>
           <button type="button" class="plan-remove" id="clear-plan-btn" hidden>Clear plan</button>
         </div>
+        <p class="preview-status" id="preview-status" role="status"></p>
         <div id="plan-container" aria-live="polite"></div>
       </div>
 
       <div class="card">
         <div class="card-head">
-          <h2>Live Discovered Neighborhood Websites</h2>
+          <h2>Neighborhood Websites</h2>
           <button type="button" id="refresh-peers-btn" style="border:1px solid var(--border);background:var(--surface-alt);border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;">
-            ↻ Re-Probe Manifests
+            ↻ Check again
           </button>
         </div>
         <div class="peer-grid" id="peer-grid"></div>
 
         <form class="custom-peer-form" id="custom-peer-form">
-          <input type="text" id="peer-title" placeholder="Add another agentic business name" required style="flex:1.2;min-width:160px;">
-          <input type="url" id="peer-origin" placeholder="http://localhost:4104" required style="flex:1.2;min-width:160px;">
-          <select id="peer-cat">
+          <input type="text" id="peer-title" aria-label="Business name" placeholder="Add another business" required style="flex:1.2;min-width:160px;">
+          <input type="url" id="peer-origin" placeholder="https://business.example" aria-label="Business website" required style="flex:1.2;min-width:160px;">
+          <select id="peer-cat" aria-label="Category">
             <option value="food">Food</option>
             <option value="services">Services</option>
             <option value="appointments">Appointments</option>
           </select>
           <button type="submit" style="background:var(--text);color:#fff;border:none;border-radius:8px;padding:7px 13px;font-size:12px;font-weight:700;cursor:pointer;">
-            + Probe &amp; Add to Index
+            + Check and add
           </button>
         </form>
       </div>
@@ -83,7 +90,7 @@
           </div>
         </div>
         <ul class="audit-list" id="audit-list">
-          <li class="audit-item"><span>No external peer calls made yet in this session.</span><span>fail-closed ready</span></li>
+          <li class="audit-item"><span>No business has been asked yet.</span><span>waiting for you</span></li>
         </ul>
       </div>
     </section>
@@ -91,15 +98,15 @@
     <aside class="assistant-column">
       <div class="assistant-shell">
         <div class="assistant-banner">
-          <span><strong>Multi-Site Hub Orchestrator</strong> • 3 allowlisted peers</span>
-          <span style="color:var(--muted);">Consent card before every peer</span>
+          <span><strong>AI assistant</strong> • can ask 3 approved partner sites</span>
+          <span style="color:var(--muted);">Asks you first</span>
         </div>
         <div id="assistant-root">
           <div data-ns-slot="header"></div>
           <div data-ns-slot="settings"></div>
           <div data-ns-slot="chat"></div>
           <details class="agent-network-drawer">
-            <summary>Inspect Live Agent Network &amp; Peer Tools</summary>
+            <summary>See the agents behind this assistant</summary>
             <div data-ns-slot="agents"></div>
           </details>
         </div>

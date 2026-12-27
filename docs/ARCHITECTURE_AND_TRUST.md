@@ -37,7 +37,11 @@ Browsers scope cookies by hostname (ignoring port). Serving/opening the Hub at `
    - These demo sites have no server. The Hub sees each site's published schedule, so a slot booked in one browser still shows as open to the Hub.
    - Note on token usage: the runtime's built-in token estimate counts the short request string; executing the partner's front agent uses additional prompt tokens (~2,000–2,500 tokens per partner call) on the visitor's key.
 
-3. **Private Details:**
+3. **No-Key Preview:**
+   - `sites/hub/preview.js` runs the caregiver example without a model. After each consent card, it reads the partner's shared facts through the same action bridge, and fixed rules pick the options.
+   - It sends no request text and no saved details. Plan items carry `viaPreview`, so the Hub labels them as chosen without AI.
+
+4. **Private Details:**
    - The Hub's assistant can read three saved preferences: neighborhood, diet and preferred time. `home_gate_code` and `saved_payment_last4` never reach it: its read tool returns only their names.
    - A partner receives only the request text. The network has no `allow.to_downstream` rule, so the runtime attaches no private context (`sly_data`).
    - The assistant may mention a preference in a request. `partner_rules` tells it never to include names, emails, phone numbers or booking codes. The runtime does not filter the text, so the visitor checks it on the consent card. After **Allow for Session**, later requests to that site go without a card.

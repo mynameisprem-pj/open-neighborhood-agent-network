@@ -6,6 +6,20 @@ Built in full conformance with the [Worldwide Agentic Web Specification (`cogniz
 
 ---
 
+## Try It in One Minute (No Key Needed)
+
+Someone is coming home from hospital tomorrow. One request needs a grab bar today, a physio visit in the morning and a safe dinner. That is three businesses on three separate websites.
+
+1. Open the [Hub](https://open-neighborhood-hub.vercel.app) and click **See it work, no key needed**.
+2. Read each consent card, then allow or decline. Declining one business leaves the others working.
+3. Get one plan in order, with each site's own times and prices. **Continue on Site** opens that business to finish.
+
+![The Hub showing a three-step plan with times, prices and a total](docs/images/plan.png)
+
+**What is real in the preview:** the consent cards and the live reads from each site's own origin. **What is not:** fixed rules pick the options, so no AI model runs. To see the agents do the work, add a key or sign in under **AI model settings**, clear the plan and click **Ask the AI assistant**. The four businesses are demos, so nothing is really booked or charged.
+
+---
+
 ## Why This Project Exists
 
 Today, local restaurants, repair cooperatives, and community clinics are forced onto closed aggregator platforms that charge steep commissions and wall off user assistants.
@@ -66,3 +80,8 @@ npm run origins:local
 
 # 6. Launch all 4 independent web origins with CORS enabled
 npm run dev
+```
+
+`npm run origins:local` rewrites the site files to use local addresses. Do not commit that change.
+
+GitHub Actions runs the test suite on every pull request. It also checks that each `runtime/` folder is an unmodified copy of the official one, and that the compiled networks match their HOCON sources.
