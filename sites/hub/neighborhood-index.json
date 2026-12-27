@@ -19,8 +19,8 @@
       "origin": "https://civicfix-services.vercel.app",
       "networkName": "civicfix_assistant",
       "summary": "Upfront cooperative estimates for licensed plumbing, electrical, eco-cleaning, handyman repairs, and cargo-bike errands.",
-      "capabilities": ["service quotes", "same-day urgent dispatch", "plumbing", "cleaning", "errands"],
-      "tags": ["plumber", "electrician", "cleaning", "handyman", "errands", "repairs"]
+      "capabilities": ["service quotes", "same-day urgent dispatch", "plumbing", "electrical", "handyman jobs such as grab bars", "cleaning", "errands"],
+      "tags": ["plumber", "electrician", "cleaning", "handyman", "grab bar", "errands", "repairs"]
     },
     {
       "id": "oakwood-booking",
@@ -29,8 +29,8 @@
       "origin": "https://oakwood-booking.vercel.app",
       "networkName": "oakwood_booking_assistant",
       "summary": "Walk-in nurse practitioner clinic slots, physical therapy, 1-on-1 STEM tutoring, and maker/tool-library rentals.",
-      "capabilities": ["clinic checkups", "tutoring sessions", "laser cutter & tool rentals", "slot booking"],
-      "tags": ["clinic", "doctor", "nurse", "tutor", "math", "python", "laser cutter", "pressure washer"]
+      "capabilities": ["clinic checkups", "physical therapy", "tutoring sessions", "laser cutter & tool rentals", "slot booking"],
+      "tags": ["clinic", "doctor", "nurse", "physio", "tutor", "math", "python", "laser cutter", "pressure washer"]
     }
   ]
 }

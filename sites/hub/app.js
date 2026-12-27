@@ -5,7 +5,10 @@ import { html, safeUrl } from '../../packages/consent-policy-ui/src/html.js';
 
 const peerGrid = document.getElementById('peer-grid');
 const planContainer = document.getElementById('plan-container');
-const planVersionEl = document.getElementById('plan-version');
+const clearPlanBtn = document.getElementById('clear-plan-btn');
+const exampleCard = document.getElementById('example-card');
+const exampleBtn = document.getElementById('example-btn');
+const exampleText = document.getElementById('example-text');
 const sharedBox = document.getElementById('priv-shared-list');
 const blockedBox = document.getElementById('priv-blocked-list');
 const auditListEl = document.getElementById('audit-list');
@@ -22,8 +25,6 @@ const SAMPLE_PROMPTS_BY_CAT = {
 let runtimeCtx = null;
 
 function renderSnapshot(snap = App.page.getSnapshot()) {
-  planVersionEl.textContent = `plan v${snap.version}`;
-
   // 1. Render Probed Neighborhood Directory
   peerGrid.innerHTML = snap.directory
     .map((p) => {
@@ -59,26 +60,38 @@ function renderSnapshot(snap = App.page.getSnapshot()) {
   if (snap.planItems.length === 0) {
     planContainer.innerHTML = html`<p style="color:var(--muted);font-size:13px;margin:0;">Your multi-site action plan is empty. Ask the Hub assistant to consult local partners and pin options here!</p>`;
   } else {
-    planContainer.innerHTML = snap.planItems
-      .map(
-        (item) => html`
-        <div class="plan-item">
-          <div style="max-width:68%;">
-            <div class="cat-tag">${item.category} • Saved ${item.createdAt}</div>
-            <strong style="font-size:15px;">${item.businessTitle}</strong>
-            <div style="font-size:13px;color:var(--muted);margin-top:2px;">${item.summary}</div>
-          </div>
-          <div style="display:flex;align-items:center;gap:8px;">
-            <a class="plan-cta" href="${safeUrl(item.handoffUrl)}" target="_blank" rel="noopener">
-              Continue on Site →
-            </a>
-            <button type="button" data-remove-plan="${item.id}" style="border:1px solid var(--border);background:#fff;border-radius:8px;padding:7px 10px;cursor:pointer;font-size:12px;">✕</button>
-          </div>
-        </div>
-      `
-      )
-      .join('');
+    const { steps, total, unpricedCount } = snap.plan;
+    planContainer.innerHTML = html`
+      <ol class="plan-list">
+        ${steps.map(
+          (item) => html`
+          <li class="plan-item">
+            <span class="plan-step" aria-hidden="true">${item.step ?? '•'}</span>
+            <div class="plan-body">
+              <div class="cat-tag">${item.when || item.category}</div>
+              <strong>${item.businessTitle}</strong>
+              <div class="plan-summary">${item.summary}</div>
+            </div>
+            <div class="plan-side">
+              <span class="plan-cost">${item.cost === null ? 'No price yet' : `$${item.cost.toFixed(2)}`}</span>
+              <div class="plan-buttons">
+                <a class="plan-cta" href="${safeUrl(item.handoffUrl)}" target="_blank" rel="noopener">Continue on Site →</a>
+                <button type="button" class="plan-remove" data-remove-plan="${item.id}" aria-label="Remove ${item.businessTitle}">✕</button>
+              </div>
+            </div>
+          </li>
+        `
+        )}
+      </ol>
+      <div class="plan-total">
+        <span>Quoted total${unpricedCount ? ` (${unpricedCount} without a price)` : ''}</span>
+        <strong>$${total.toFixed(2)}</strong>
+      </div>
+      <p class="plan-note">Nothing is booked yet. Confirm each step on its own site.</p>
+    `;
   }
+  exampleCard.hidden = snap.planItems.length > 0;
+  clearPlanBtn.hidden = snap.planItems.length === 0;
 
   // 3. Render Privacy Vault (sly_data Filter)
   const raw = snap.rawResidentProfile || {};
@@ -93,20 +106,24 @@ function renderSnapshot(snap = App.page.getSnapshot()) {
     .join('');
 }
 
+function askAssistant(btn, prompt) {
+  const res = sendPromptToAssistant(runtimeCtx?.engine, prompt, { autoSendIfKeyPresent: true });
+  if (!res.ok) return;
+  const originalLabel = btn.textContent;
+  btn.textContent = res.sent ? '✓ Asking Hub…' : '✓ Loaded in Chat →';
+  setTimeout(() => {
+    btn.textContent = originalLabel;
+  }, 1600);
+}
+
 peerGrid.addEventListener('click', (e) => {
   const btn = e.target.closest('[data-ask-prompt]');
-  if (!btn) return;
-  const res = sendPromptToAssistant(runtimeCtx?.engine, btn.dataset.askPrompt, {
-    autoSendIfKeyPresent: true
-  });
-  if (res.ok) {
-    const originalLabel = btn.textContent;
-    btn.textContent = res.sent ? '✓ Asking Hub…' : '✓ Loaded in Chat →';
-    setTimeout(() => {
-      btn.textContent = originalLabel;
-    }, 1600);
-  }
+  if (btn) askAssistant(btn, btn.dataset.askPrompt);
 });
+
+exampleBtn.addEventListener('click', () => askAssistant(exampleBtn, exampleText.textContent.trim()));
+
+clearPlanBtn.addEventListener('click', () => App.page.clearPlan());
 
 planContainer.addEventListener('click', (e) => {
   const btn = e.target.closest('[data-remove-plan]');

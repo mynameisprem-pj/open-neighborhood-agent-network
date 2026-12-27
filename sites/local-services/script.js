@@ -44,7 +44,7 @@ const SERVICE_CATALOG = [
     hourlyRate: 65,
     minHours: 1,
     windows: ['Today 3:30 PM – 5:30 PM', 'Tomorrow 11:00 AM – 1:00 PM', 'Friday 2:00 PM – 4:00 PM'],
-    summary: 'Wall shelf anchoring, TV mounting, sticky door planing, drywall patching, and flat-pack furniture.'
+    summary: 'Grab bar fitting (bar not included), wall shelf anchoring, TV mounting, sticky door planing, drywall patching, and flat-pack furniture.'
   },
   {
     id: 'neighborhood-errand-runner',
@@ -65,6 +65,7 @@ const PROVIDER_INFO = {
   office: '88 Cedar Avenue, Oakwood Cooperative',
   hours: 'Mon–Sat 7:30 AM – 8:00 PM',
   urgentSurcharge: 35,
+  urgentNote: 'The urgent surcharge applies only when the visitor asks for urgent same-day priority. A listed arrival window today has no surcharge.',
   unsupportedFeatures: [
     'Major structural remodeling or roof replacement permits',
     'Gas main utility line excavation (call municipal utility emergency 911/311)',

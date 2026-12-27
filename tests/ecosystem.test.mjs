@@ -15,6 +15,7 @@ import { html, safeUrl } from '../packages/consent-policy-ui/src/html.js';
 import { registerActions as shareFood } from '../sites/food-restaurant/bridge/bridge-actions.js';
 import { registerActions as shareServices } from '../sites/local-services/bridge/bridge-actions.js';
 import { registerActions as shareBooking } from '../sites/appointments-booking/bridge/bridge-actions.js';
+import { App as HubApp } from '../sites/hub/script.js';
 import { App as FoodApp } from '../sites/food-restaurant/script.js';
 import { App as ServicesApp } from '../sites/local-services/script.js';
 import { App as BookingApp } from '../sites/appointments-booking/script.js';
@@ -164,6 +165,40 @@ test('Consent: the card says no saved details are attached, and none are', async
   // An allow rule would let the runtime attach private context, and the card would be wrong.
   const hub = JSON.parse(await fs.readFile(path.join(ROOT_DIR, 'sites/hub/neighborhood_hub.network.json'), 'utf8'));
   for (const agent of hub.tools) assert.equal(agent.allow, undefined, agent.name);
+});
+
+test('Plan: steps show in order with a total of quoted prices only', () => {
+  const add = (extra) =>
+    HubApp.page.addPlanHandoff({
+      businessTitle: 'Partner', category: 'food', targetSiteUrl: 'https://partner.example', summary: 'A step', ...extra
+    });
+  HubApp.page.clearPlan();
+  add({ step: 3, cost: 28.5, when: 'Tomorrow' });
+  add({});
+  add({ step: 1, cost: 95 });
+  add({ step: 2, cost: NaN });
+
+  const { steps, total, unpricedCount } = HubApp.page.getSnapshot().plan;
+  assert.deepEqual(steps.map((item) => item.step), [1, 2, 3, null]);
+  assert.equal(total, 123.5);
+  assert.equal(unpricedCount, 2);
+  HubApp.page.clearPlan();
+});
+
+test('Demo story: partners can still answer the caregiver example', () => {
+  const { services, provider } = ServicesApp.page.getPublicServices();
+  const fitter = services.find((item) => /grab bar/i.test(item.summary));
+  assert.ok(fitter.windows.some((slot) => slot.startsWith('Today')));
+  assert.equal(fitter.calloutFee + fitter.hourlyRate * fitter.minHours, 95);
+  assert.match(provider.urgentNote, /today has no surcharge/);
+
+  const physio = BookingApp.page.getPublicSchedule().providers.find((item) => /physical therapy/i.test(item.name));
+  assert.ok(physio.slots.some((slot) => slot.available && slot.label === 'Tomorrow • 10:00 AM'));
+
+  const safe = FoodApp.page.getPublicMenu().menu.filter(
+    (item) => item.category === 'Nourish Bowls' && ['gluten-free', 'nut-free'].every((tag) => item.dietary.includes(tag))
+  );
+  assert.ok(safe.length >= 2);
 });
 
 test('Least privilege: internal agents can only read', async () => {

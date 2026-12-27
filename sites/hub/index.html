@@ -25,10 +25,18 @@
 
   <main class="layout">
     <section>
+      <div class="card example-card" id="example-card">
+        <h2>Bringing someone home from hospital?</h2>
+        <p>Ask once. Each local business answers from its own website, after you approve, and you get one plan in the right order.</p>
+        <blockquote id="example-text">My dad comes home from hospital tomorrow. He has a nut allergy. I need a grab bar fitted today, a physio visit tomorrow morning and a gluten-free dinner for two tomorrow. Add it all to my plan.</blockquote>
+        <button type="button" class="btn btn-ask" id="example-btn">Try this example</button>
+        <p class="plan-note">The businesses here are demos, so nothing is really booked or charged.</p>
+      </div>
+
       <div class="card">
         <div class="card-head">
           <h2>My Neighborhood Action Plan</h2>
-          <span style="font-size:12px;font-family:monospace;color:var(--muted);" id="plan-version">plan v1</span>
+          <button type="button" class="plan-remove" id="clear-plan-btn" hidden>Clear plan</button>
         </div>
         <div id="plan-container" aria-live="polite"></div>
       </div>
